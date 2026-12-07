@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Блог на MongoDB</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+        }
+
+        .search-bar {
+            margin: 2rem 0;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .search-bar button {
+            padding: 0.8rem 1.5rem;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .search-bar button:hover {
+            background: #2980b9;
+        }
+
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .post-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .post-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .post-content {
+            padding: 1.5rem;
+        }
+
+        .post-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .post-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-bottom: 1rem;
+        }
+
+        .post-excerpt {
+            color: #555;
+            margin-bottom: 1rem;
+        }
+
+        .post-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: #ecf0f1;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #2c3e50;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: relative;
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            border-radius: 8px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        .comments {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .comment {
+            padding: 1rem;
+            background: #f8f9fa;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .comment-date {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📝 Блог на MongoDB</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Пошук статей...">
+            <button onclick="searchPosts()">Шукати</button>
+        </div>
+
+        <div id="postsGrid" class="posts-grid">
+            <!-- Пости будуть завантажені тут -->
+        </div>
+    </div>
+
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">×</span>
+            <div id="postDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        // Резервні демонстраційні дані: використовуються, якщо API недоступне
+        const mockPosts = [
+            {
+                _id: "1",
+                title: "Вступ до NoSQL баз даних",
+                excerpt: "Детальний огляд переваг NoSQL над традиційними SQL базами даних",
+                author: { username: "ivan_developer", avatar_url: "https://api.dicebear.com/9.x/avataaars/svg?seed=1" },
+                category: { name: "Бази даних" },
+                tags: ["nosql", "mongodb", "database"],
+                featured_image: "https://picsum.photos/800/400?random=1",
+                statistics: { views: 542, likes: 34, comments_count: 12 },
+                created_at: "2024-03-15",
+                content: "Повний текст статті про NoSQL бази даних...",
+                comments: [
+                    { author: { username: "maria_reader" }, text: "Чудова стаття!", created_at: "2024-03-16" },
+                    { author: { username: "user3" }, text: "Дуже корисно", created_at: "2024-03-17" }
+                ]
+            },
+            {
+                _id: "2",
+                title: "React Hooks: Повний гайд",
+                excerpt: "Все що потрібно знати про React Hooks для сучасної розробки",
+                author: { username: "maria_frontend", avatar_url: "https://api.dicebear.com/9.x/avataaars/svg?seed=2" },
+                category: { name: "Веброзробка" },
+                tags: ["react", "javascript", "frontend"],
+                featured_image: "https://picsum.photos/800/400?random=2",
+                statistics: { views: 821, likes: 67, comments_count: 23 },
+                created_at: "2024-03-10",
+                content: "Детальний розбір React Hooks...",
+                comments: [
+                    { author: { username: "developer123" }, text: "Дуже допомогло!", created_at: "2024-03-11" }
+                ]
+            },
+            {
+                _id: "3",
+                title: "Docker для початківців",
+                excerpt: "Основи контейнеризації та роботи з Docker",
+                author: { username: "oleksandr_devops", avatar_url: "https://api.dicebear.com/9.x/avataaars/svg?seed=3" },
+                category: { name: "DevOps" },
+                tags: ["docker", "devops", "containers"],
+                featured_image: "https://picsum.photos/800/400?random=3",
+                statistics: { views: 634, likes: 45, comments_count: 18 },
+                created_at: "2024-03-05",
+                content: "Вступ до Docker та контейнеризації...",
+                comments: []
+            }
+        ];
+
+        // Екранування тексту перед вставкою в HTML (захист від XSS)
+        function esc(value) {
+  return String(value ?? '')
+    .replace(/&/g, '\x26amp;')
+    .replace(/</g, '\x26lt;')
+    .replace(/>/g, '\x26gt;')
+    .replace(/"/g, '\x26quot;')
+    .replace(/'/g, '\x26#39;');
+}
+
+        function formatDate(value) {
+            const date = new Date(value);
+            return isNaN(date) ? '' : date.toLocaleDateString('uk-UA');
+        }
+
+        let allPosts = mockPosts;
+
+        // Завантаження постів: з API, а за його відсутності — демонстраційні дані
+        async function loadPosts(posts) {
+            if (!posts) {
+                try {
+                    const response = await fetch('/api/posts');
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    allPosts = await response.json();
+                } catch (error) {
+                    console.warn('API недоступне, використовуються демонстраційні дані:', error);
+                    allPosts = mockPosts;
+                }
+                posts = allPosts;
+            }
+
+            const grid = document.getElementById('postsGrid');
+            grid.innerHTML = '';
+
+            posts.forEach(post => {
+                const card = createPostCard(post);
+                grid.appendChild(card);
+            });
+        }
+
+        // Створення картки посту
+        function createPostCard(post) {
+            const card = document.createElement('div');
+            card.className = 'post-card';
+            card.onclick = () => showPostDetails(post);
+
+            card.innerHTML = `
+                <img src="${esc(post.featured_image)}" alt="${esc(post.title)}">
+                <div class="post-content">
+                    <h2 class="post-title">${esc(post.title)}</h2>
+                    <div class="post-meta">
+                        <span>👤 ${esc(post.author.username)}</span>
+                        <span>📁 ${esc(post.category.name)}</span>
+                        <span>👁️ ${post.statistics.views}</span>
+                    </div>
+                    <p class="post-excerpt">${esc(post.excerpt)}</p>
+                    <div class="post-tags">
+                        ${post.tags.map(tag => `<span class="tag">#${esc(tag)}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Відображення деталей посту
+        function showPostDetails(post) {
+            const modal = document.getElementById('postModal');
+            const details = document.getElementById('postDetails');
+
+            details.innerHTML = `
+                <img src="${esc(post.featured_image)}" alt="${esc(post.title)}" style="width: 100%; border-radius: 8px; margin-bottom: 1rem;">
+                <h2>${esc(post.title)}</h2>
+                <div class="post-meta" style="margin: 1rem 0;">
+                    <span>👤 ${esc(post.author.username)}</span>
+                    <span>📁 ${esc(post.category.name)}</span>
+                    <span>📅 ${formatDate(post.created_at)}</span>
+                    <span>👁️ ${post.statistics.views}</span>
+                    <span>❤️ ${post.statistics.likes}</span>
+                </div>
+                <div class="post-tags" style="margin-bottom: 1.5rem;">
+                    ${post.tags.map(tag => `<span class="tag">#${esc(tag)}</span>`).join('')}
+                </div>
+                <p>${esc(post.content)}</p>
+                <div class="comments">
+                    <h3>Коментарі (${post.comments.length})</h3>
+                    ${post.comments.map(comment => `
+                        <div class="comment">
+                            <div class="comment-author">${esc(comment.author.username)}</div>
+                            <div class="comment-date">${formatDate(comment.created_at)}</div>
+                            <p>${esc(comment.text)}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            modal.style.display = 'block';
+        }
+
+        // Закриття модального вікна
+        function closeModal() {
+            document.getElementById('postModal').style.display = 'none';
+        }
+
+        // Пошук постів
+        function searchPosts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allPosts.filter(post =>
+                post.title.toLowerCase().includes(searchTerm) ||
+                post.excerpt.toLowerCase().includes(searchTerm) ||
+                (post.tags || []).some(tag => tag.includes(searchTerm))
+            );
+            loadPosts(filtered);
+        }
+
+        // Закриття модального вікна при кліку поза ним
+        window.onclick = function(event) {
+            const modal = document.getElementById('postModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Завантаження при старті
+        loadPosts();
+    </script>
+</body>
+</html>

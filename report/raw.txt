@@ -1,0 +1,645 @@
+PS D:\гытхаб\DBlab7\DBlab7> mongosh "mongodb+srv://maxkucheruk09_db_user:lvXK2fOsURxQsYLJ@dbstock.usyyfdd.mongodb.net/blog_system"
+Current Mongosh Log ID: 6b16b50e8eb672f890bea40d
+Connecting to:          mongodb+srv://<credentials>@dbstock.usyyfdd.mongodb.net/blog_system?appName=mongosh+2.14.1
+Using MongoDB:          8.0.39-patch-a3d00565977
+Using Mongosh:          2.14.1
+mongosh 2.14.3 is available for download: https://www.mongodb.com/try/download/shell
+
+For mongosh info see: https://www.mongodb.com/docs/mongodb-shell/
+
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> // Підключення до бази даних
+| use blog_system
+| 
+| // Створення колекції користувачів
+| db.createCollection("users", {
+|   validator: {
+|     $jsonSchema: {
+|       bsonType: "object",
+|       required: ["username", "email", "password_hash", "role", "created_at"],
+|       properties: {
+|         username: {
+|           bsonType: "string",
+|           minLength: 3,
+|           maxLength: 30,
+|           description: "Ім'я користувача має бути рядком від 3 до 30 символів"
+|         },
+|         email: {
+|           bsonType: "string",
+|           pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+|           description: "Email має відповідати стандартному формату"
+|         },
+|         password_hash: {
+|           bsonType: "string",
+|           minLength: 60,
+|           description: "Хеш пароля обов'язковий"
+|         },
+|         role: {
+|           enum: ["admin", "author", "reader"],
+|           description: "Роль має бути одна з: admin, author, reader"
+|         },
+|         status: {
+|           enum: ["active", "suspended", "deleted"],
+|           description: "Статус користувача"
+|         },
+|         created_at: {
+|           bsonType: "date",
+|           description: "Дата створення обов'язкова"
+|         }
+|       }
+|     }
+|   }
+| });
+| 
+| // Створення колекції постів
+| db.createCollection("posts", {
+|   validator: {
+|     $jsonSchema: {
+|       bsonType: "object",
+|       required: ["title", "content", "author", "created_at", "status"],
+|       properties: {
+|         title: {
+|           bsonType: "string",
+|           minLength: 3,
+|           maxLength: 200,
+|           description: "Назва має бути від 3 до 200 символів"
+|         },
+|         slug: {
+|           bsonType: "string",
+|           pattern: "^[a-z0-9-]+$",
+|           description: "Slug має містити тільки малі літери, цифри та дефіси"
+|         },
+|         content: {
+|           bsonType: "string",
+|           minLength: 100,
+|           description: "Контент має містити мінімум 100 символів"
+|         },
+|         author: {
+|           bsonType: "object",
+|           required: ["user_id", "username"],
+|           properties: {
+|             user_id: { bsonType: "objectId" },
+|             username: { bsonType: "string" }
+|           }
+|         },
+|         status: {
+|           enum: ["draft", "published", "archived"],
+|           description: "Статус посту"
+|         },
+|         created_at: {
+|           bsonType: "date"
+|         }
+|       }
+|     }
+|   }
+| });
+| 
+| // Створення колекції категорій
+| db.createCollection("categories", {
+|   validator: {
+|     $jsonSchema: {
+|       bsonType: "object",
+|       required: ["name", "slug", "created_at"],
+|       properties: {
+|         name: {
+|           bsonType: "string",
+|           minLength: 2,
+|           maxLength: 50
+|         },
+|         slug: {
+|           bsonType: "string",
+|           pattern: "^[a-z0-9-]+$"
+|         },
+|         created_at: {
+|           bsonType: "date"
+|         }
+|       }
+|     }
+|   }
+| });
+Uncaught:
+SyntaxError: Missing semicolon. (2:3)
+
+  1 | // Підключення до бази даних
+> 2 | use blog_system
+    |    ^
+  3 |
+  4 | // Створення колекції користувачів
+  5 | db.createCollection("users", {
+
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> // Створення колекції користувачів
+| db.createCollection("users", {
+|   validator: {
+|     $jsonSchema: {
+|       bsonType: "object",
+|       required: ["username", "email", "password_hash", "role", "created_at"],
+|       properties: {
+|         username: {
+|           bsonType: "string",
+|           minLength: 3,
+|           maxLength: 30,
+|           description: "Ім'я користувача має бути рядком від 3 до 30 символів"
+|         },
+|         email: {
+|           bsonType: "string",
+|           pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+|           description: "Email має відповідати стандартному формату"
+|         },
+|         password_hash: {
+|           bsonType: "string",
+|           minLength: 60,
+|           description: "Хеш пароля обов'язковий"
+|         },
+|         role: {
+|           enum: ["admin", "author", "reader"],
+|           description: "Роль має бути одна з: admin, author, reader"
+|         },
+|         status: {
+|           enum: ["active", "suspended", "deleted"],
+|           description: "Статус користувача"
+|         },
+|         created_at: {
+|           bsonType: "date",
+|           description: "Дата створення обов'язкова"
+|         }
+|       }
+|     }
+|   }
+| });
+| 
+| // Створення колекції постів
+| db.createCollection("posts", {
+|   validator: {
+|     $jsonSchema: {
+|       bsonType: "object",
+|       required: ["title", "content", "author", "created_at", "status"],
+|       properties: {
+|         title: {
+|           bsonType: "string",
+|           minLength: 3,
+|           maxLength: 200,
+|           description: "Назва має бути від 3 до 200 символів"
+|         },
+|         slug: {
+|           bsonType: "string",
+|           pattern: "^[a-z0-9-]+$",
+|           description: "Slug має містити тільки малі літери, цифри та дефіси"
+|         },
+|         content: {
+|           bsonType: "string",
+|           minLength: 100,
+|           description: "Контент має містити мінімум 100 символів"
+|         },
+|         author: {
+|           bsonType: "object",
+|           required: ["user_id", "username"],
+|           properties: {
+|             user_id: { bsonType: "objectId" },
+|             username: { bsonType: "string" }
+|           }
+|         },
+|         status: {
+|           enum: ["draft", "published", "archived"],
+|           description: "Статус посту"
+|         },
+|         created_at: {
+|           bsonType: "date"
+|         }
+|       }
+|     }
+|   }
+| });
+| 
+| // Створення колекції категорій
+| db.createCollection("categories", {
+|   validator: {
+|     $jsonSchema: {
+|       bsonType: "object",
+|       required: ["name", "slug", "created_at"],
+|       properties: {
+|         name: {
+|           bsonType: "string",
+|           minLength: 2,
+|           maxLength: 50
+|         },
+|         slug: {
+|           bsonType: "string",
+|           pattern: "^[a-z0-9-]+$"
+|         },
+|         created_at: {
+|           bsonType: "date"
+|         }
+|       }
+|     }
+|   }
+| });
+{ ok: 1 }
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> show collections
+categories
+posts
+users
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> // Індекси для користувачів
+| db.users.createIndex({ username: 1 }, { unique: true });
+| db.users.createIndex({ email: 1 }, { unique: true });
+| db.users.createIndex({ created_at: -1 });
+| 
+| // Індекси для постів
+| db.posts.createIndex({ slug: 1 }, { unique: true });
+| db.posts.createIndex({ "author.user_id": 1, created_at: -1 });
+| db.posts.createIndex({ "category.category_id": 1, status: 1 });
+| db.posts.createIndex({ status: 1, published_at: -1 });
+| db.posts.createIndex({ tags: 1 });
+| // default_language: "none" — для українських текстів (стемінгу для української немає)
+| db.posts.createIndex(
+|   { title: "text", content: "text", excerpt: "text" },
+|   { default_language: "none" }
+| );
+| 
+| // Індекси для категорій
+| db.categories.createIndex({ slug: 1 }, { unique: true });
+| db.categories.createIndex({ name: 1 }, { unique: true });
+name_1
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> db.users.getIndexes()
+| db.posts.getIndexes()
+| db.categories.getIndexes()
+[
+  { v: 2, key: { _id: 1 }, name: '_id_' },
+  { v: 2, key: { slug: 1 }, name: 'slug_1', unique: true },
+  { v: 2, key: { name: 1 }, name: 'name_1', unique: true }
+]
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> db.users.getIndexes()
+[
+  { v: 2, key: { _id: 1 }, name: '_id_' },
+  { v: 2, key: { username: 1 }, name: 'username_1', unique: true },
+  { v: 2, key: { email: 1 }, name: 'email_1', unique: true },
+  { v: 2, key: { created_at: -1 }, name: 'created_at_-1' }
+]
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> db.posts.getIndexes()
+[
+  { v: 2, key: { _id: 1 }, name: '_id_' },
+  { v: 2, key: { slug: 1 }, name: 'slug_1', unique: true },
+  {
+    v: 2,
+    key: { 'author.user_id': 1, created_at: -1 },
+    name: 'author.user_id_1_created_at_-1'
+  },
+  {
+    v: 2,
+    key: { 'category.category_id': 1, status: 1 },
+    name: 'category.category_id_1_status_1'
+  },
+  {
+    v: 2,
+    key: { status: 1, published_at: -1 },
+    name: 'status_1_published_at_-1'
+  },
+  { v: 2, key: { tags: 1 }, name: 'tags_1' },
+  {
+    v: 2,
+    key: { _fts: 'text', _ftsx: 1 },
+    name: 'title_text_content_text_excerpt_text',
+    weights: { content: 1, excerpt: 1, title: 1 },
+    default_language: 'none',
+    language_override: 'language',
+    textIndexVersion: 3
+  }
+]
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> // Функція для генерації випадкових користувачів
+| function generateUsers(count) {
+|   const roles = ["admin", "author", "reader"];
+|   const users = [];
+| 
+|   for (let i = 0; i < count; i++) {
+|     users.push({
+|       username: `user${i + 1}`,
+|       email: `user${i + 1}@blog.com`,
+|       password_hash: "$2b$10$" + "x".repeat(53), // імітація 60-символьного bcrypt-хешу (схема вимагає minLength: 60); у реальному застосунку пароль хешують бібліотекою bcrypt
+|       role: roles[i % roles.length], // ролі розподіляються по колу, тож автори гарантовано будуть
+|       profile: {
+|         full_name: `Користувач ${i + 1}`,
+|         bio: `Біографія користувача ${i + 1}`,
+|         avatar_url: `https://api.dicebear.com/9.x/avataaars/svg?seed=${i}`,
+|         website: i % 3 === 0 ? `https://user${i + 1}.com` : null
+|       },
+|       statistics: {
+|         posts_count: 0,
+|         comments_count: 0
+|       },
+|       created_at: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000),
+|       last_login: new Date(),
+|       status: "active"
+|     });
+|   }
+| 
+|   return users;
+| }
+| 
+| // Вставка користувачів
+| const users = generateUsers(20);
+| db.users.insertMany(users);
+| 
+| // Отримання ID авторів для постів
+| const authors = db.users.find({ role: "author" }).toArray();
+| 
+| // Генерація категорій
+| const categories = [
+|   { name: "Веброзробка", slug: "web-development", description: "Статті про веброзробку" },
+|   { name: "Мобільні додатки", slug: "mobile-apps", description: "Розробка мобільних додатків" },
+|   { name: "Бази даних", slug: "databases", description: "NoSQL та SQL бази даних" },
+|   { name: "DevOps", slug: "devops", description: "Автоматизація та CI/CD" },
+|   { name: "Штучний інтелект", slug: "ai", description: "ML та AI технології" },
+|   { name: "Хмарні технології", slug: "cloud", description: "AWS, Azure, Google Cloud" },
+|   { name: "Безпека", slug: "security", description: "Кібербезпека та захист даних" },
+|   { name: "UX/UI", slug: "ux-ui", description: "Дизайн інтерфейсів" },
+|   { name: "Архітектура ПЗ", slug: "architecture", description: "Patterns та Best Practices" },
+|   { name: "Тестування", slug: "testing", description: "Методології тестування" }
+| ];
+| 
+| categories.forEach(cat => {
+|   cat.created_at = new Date();
+|   cat.statistics = { posts_count: 0 };
+| });
+| 
+| db.categories.insertMany(categories);
+| 
+| // Генерація постів
+| function generatePosts(count, authors, categories) {
+|   const tags = [
+|     "javascript", "python", "mongodb", "react", "nodejs",
+|     "docker", "kubernetes", "aws", "typescript", "vue"
+|   ];
+|   const posts = [];
+| 
+|   for (let i = 0; i < count; i++) {
+|     const author = authors[Math.floor(Math.random() * authors.length)];
+|     const category = categories[Math.floor(Math.random() * categories.length)];
+|     const postTags = [];
+|     const tagsCount = Math.floor(Math.random() * 3) + 1;
+| 
+|     for (let j = 0; j < tagsCount; j++) {
+|       const tag = tags[Math.floor(Math.random() * tags.length)];
+|       if (!postTags.includes(tag)) postTags.push(tag);
+|     }
+| 
+|     const createdDate = new Date(Date.now() - Math.random() * 180 * 24 * 60 * 60 * 1000);
+| 
+|     posts.push({
+|       title: `Стаття ${i + 1}: Цікава тема про програмування`,
+|       slug: `article-${i + 1}-programming-topic`,
+|       content: `Це детальний контент статті номер ${i + 1}. Тут розглядаються важливі аспекти сучасної розробки програмного забезпечення. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.`,
+|       excerpt: `Короткий опис статті ${i + 1}`,
+|       author: {
+|         user_id: author._id,
+|         username: author.username,
+|         avatar_url: author.profile.avatar_url
+|       },
+|       category: {
+|         category_id: category._id,
+|         name: category.name
+|       },
+|       tags: postTags,
+|       featured_image: `https://picsum.photos/800/400?random=${i}`,
+|       status: "published",
+|       comments: [],
+|       statistics: {
+|         views: Math.floor(Math.random() * 1000),
+|         likes: Math.floor(Math.random() * 100),
+|         comments_count: 0
+|       },
+|       created_at: createdDate,
+|       updated_at: createdDate,
+|       published_at: createdDate
+|     });
+|   }
+| 
+|   return posts;
+| }
+| 
+| const categoryDocs = db.categories.find().toArray();
+| const posts = generatePosts(50, authors, categoryDocs);
+| db.posts.insertMany(posts);
+| 
+| // Генерація коментарів
+| const allPosts = db.posts.find().toArray();
+| const allUsers = db.users.find().toArray();
+| 
+| allPosts.forEach(post => {
+|   const commentsCount = Math.floor(Math.random() * 5) + 4; // 4–8 коментарів на пост, тобто щонайменше 200 загалом
+|   const comments = [];
+| 
+|   for (let i = 0; i < commentsCount; i++) {
+|     const commentAuthor = allUsers[Math.floor(Math.random() * allUsers.length)];
+|     comments.push({
+|       comment_id: new ObjectId(),
+|       author: {
+|         user_id: commentAuthor._id,
+|         username: commentAuthor.username
+|       },
+|       text: `Це коментар ${i + 1} до статті. Дуже цікава думка про тему.`,
+|       created_at: new Date(post.created_at.getTime() + Math.random() * 30 * 24 * 60 * 60 * 1000),
+|       status: "approved",
+|       likes: Math.floor(Math.random() * 20)
+|     });
+|   }
+| 
+|   db.posts.updateOne(
+|     { _id: post._id },
+|     {
+|       $set: { comments: comments },
+|       $inc: { "statistics.comments_count": comments.length }
+|     }
+|   );
+| });
+
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> db.users.countDocuments()
+| db.categories.countDocuments()
+| db.posts.countDocuments()
+50
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> db.users.countDocuments()
+20
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> db.categories.countDocuments()
+10
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> // Топ 10 авторів за кількістю постів
+| db.posts.aggregate([
+|   { $match: { status: "published" } },
+|   {
+|     $group: {
+|       _id: "$author.user_id",
+|       username: { $first: "$author.username" },
+|       posts_count: { $sum: 1 },
+|       total_views: { $sum: "$statistics.views" },
+|       total_likes: { $sum: "$statistics.likes" }
+|     }
+|   },
+|   { $sort: { posts_count: -1 } },
+|   { $limit: 10 },
+|   {
+|     $project: {
+|       _id: 0,
+|       author_id: "$_id",
+|       username: 1,
+|       posts_count: 1,
+|       total_views: 1,
+|       total_likes: 1,
+|       avg_views_per_post: { $divide: ["$total_views", "$posts_count"] }
+|     }
+|   }
+| ]);
+| 
+| // Популярні категорії
+| db.posts.aggregate([
+|   { $match: { status: "published" } },
+|   {
+|     $group: {
+|       _id: "$category.category_id",
+|       category_name: { $first: "$category.name" },
+|       posts_count: { $sum: 1 },
+|       total_views: { $sum: "$statistics.views" },
+|       avg_likes: { $avg: "$statistics.likes" }
+|     }
+|   },
+|   { $sort: { posts_count: -1 } },
+|   {
+|     $project: {
+|       _id: 0,
+|       category_name: 1,
+|       posts_count: 1,
+|       total_views: 1,
+|       avg_likes: { $round: ["$avg_likes", 2] }
+|     }
+|   }
+| ]);
+| 
+| // Статистика коментарів
+| db.posts.aggregate([
+|   { $match: { status: "published" } },
+|   {
+|     $project: {
+|       title: 1,
+|       author: 1,
+|       comments_count: "$statistics.comments_count",
+|       views: "$statistics.views"
+|     }
+|   },
+|   {
+|     $group: {
+|       _id: null,
+|       total_posts: { $sum: 1 },
+|       total_comments: { $sum: "$comments_count" },
+|       avg_comments_per_post: { $avg: "$comments_count" },
+|       max_comments: { $max: "$comments_count" }
+|     }
+|   },
+|   {
+|     $project: {
+|       _id: 0,
+|       total_posts: 1,
+|       total_comments: 1,
+|       avg_comments_per_post: { $round: ["$avg_comments_per_post", 2] },
+|       max_comments: 1
+|     }
+|   }
+| ]);
+| 
+| // Розподіл постів за тегами
+| db.posts.aggregate([
+|   { $match: { status: "published" } },
+|   { $unwind: "$tags" },
+|   {
+|     $group: {
+|       _id: "$tags",
+|       count: { $sum: 1 },
+|       avg_views: { $avg: "$statistics.views" }
+|     }
+|   },
+|   { $sort: { count: -1 } },
+|   { $limit: 10 },
+|   {
+|     $project: {
+|       _id: 0,
+|       tag: "$_id",
+|       posts_count: "$count",
+|       avg_views: { $round: ["$avg_views", 0] }
+|     }
+|   }
+| ]);
+[
+  { tag: 'aws', posts_count: 12, avg_views: 632 },
+  { tag: 'vue', posts_count: 12, avg_views: 542 },
+  { tag: 'python', posts_count: 11, avg_views: 670 },
+  { tag: 'react', posts_count: 10, avg_views: 468 },
+  { tag: 'typescript', posts_count: 10, avg_views: 732 },
+  { tag: 'nodejs', posts_count: 9, avg_views: 500 },
+  { tag: 'docker', posts_count: 8, avg_views: 507 },
+  { tag: 'mongodb', posts_count: 8, avg_views: 456 },
+  { tag: 'kubernetes', posts_count: 6, avg_views: 698 },
+  { tag: 'javascript', posts_count: 6, avg_views: 758 }
+]
+Atlas atlas-57l5a9-shard-0 [primary] blog_system> exit
+PS D:\гытхаб\DBlab7\DBlab7> mkdir blog-app
+
+
+    Directory: D:\гытхаб\DBlab7\DBlab7
+
+
+Mode                 LastWriteTime         Length Name                                                               
+----                 -------------         ------ ----                                                               
+d-----        07.12.2026     15:41                blog-app                                                           
+
+
+PS D:\гытхаб\DBlab7\DBlab7> cd blog-app
+PS D:\гытхаб\DBlab7\DBlab7\blog-app> npm init -y
+Wrote to D:\гытхаб\DBlab7\DBlab7\blog-app\package.json:
+
+{
+  "name": "blog-app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
+
+
+PS D:\гытхаб\DBlab7\DBlab7\blog-app> npm install express mongodb
+
+added 77 packages, and audited 78 packages in 8s
+
+31 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+PS D:\гытхаб\DBlab7\DBlab7\blog-app> mkdir public
+
+
+    Directory: D:\гытхаб\DBlab7\DBlab7\blog-app
+
+
+Mode                 LastWriteTime         Length Name                                                               
+----                 -------------         ------ ----                                                               
+d-----        07.12.2026     15:42                public                                                             
+
+
+PS D:\гытхаб\DBlab7\DBlab7\blog-app> node server.js
+PS D:\гытхаб\DBlab7\DBlab7\blog-app> ls
+
+
+    Directory: D:\гытхаб\DBlab7\DBlab7\blog-app
+
+
+Mode                 LastWriteTime         Length Name                                                               
+----                 -------------         ------ ----                                                               
+d-----        07.12.2026     15:42                node_modules                                                       
+d-----        07.12.2026     15:43                public                                                             
+-a----        07.12.2026     15:42          35503 package-lock.json                                                  
+-a----        07.12.2026     15:42            319 package.json                                                       
+-a----        07.12.2026     15:42              0 server.js                                                          
+
+
+PS D:\гытхаб\DBlab7\DBlab7\blog-app> node server.js
+Сервер працює: http://localhost:3000
+PS D:\гытхаб\DBlab7\DBlab7\blog-app> 
